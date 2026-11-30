@@ -7,8 +7,7 @@ file.
 
 IICP is the routing layer of the agent-protocol stack (Orchestration = A2A/ACP,
 **Routing = IICP**, Tools = MCP). A node advertises an intent such as
-`urn:iicp:intent:llm:chat:v1`, the directory routes typed tasks to it, and this
-monitor shows what the node is actually doing.
+`urn:iicp:intent:llm:chat:v1`, the Directory supplies discovery metadata, and the caller selects a provider and submits the task to it. The Directory does not carry the task payload. This monitor shows observations from the node.
 
 ![The cardiogram, an honest impulse plot where every needle is one real logged heartbeat at its real timestamp](docs/screenshots/cardiogram.png)
 
@@ -47,12 +46,12 @@ is drawn as a thin mesh rather than padded out.
 
 ![Security posture panel listing inbound surface, refused intents, origin masking, data exposure, and secret-at-rest state](docs/screenshots/security-posture.png)
 
-The panel reads the node's actual configuration and states plainly what is and is
-not exposed: the single inbound path, the refused `bash` and `write_file`
-intents, origin masking behind the tunnel, data exposure, concurrency, and
-whether the operator secret is encrypted at rest. Here it flags a plaintext
-secret in red instead of hiding it, because a monitor that only reports good news
-is not a security tool.
+The panel mixes observations with a description of the example deployment.
+Heartbeat age comes from local events; concurrency comes from the directory.
+The screenshot shows the monitor flagging the local operator secret in red.
+By contrast, the tunnel, blocked shell and file-write intents, and hidden origin
+are labels built into this dashboard. They are not probes of your firewall,
+provider or tunnel. Check the actual deployment before relying on those labels.
 
 ### Trends over time
 
@@ -115,8 +114,7 @@ anything with stakes.
 
 ## Security notes
 
-- The monitor binds to loopback by default. It reads local logs and the public
-  directory; it never touches your operator secret or node token.
+- The monitor binds to loopback by default. It reads local logs and public Directory data. To classify the operator secret’s storage format, it also reads the local operator file. The dashboard reports the derived flag, not the secret value.
 - Never commit `~/.iicp/` contents. Tokens and the operator secret live there and
   stay there. This repo references their *location*, never their value.
 - A served node should offer only a public, open-weights model and refuse
